@@ -63,6 +63,11 @@
           <p>Hiiiiiii kinsa ka!<br>Behind Trust</p>
         </div>
       </section>
+
+      <section id="projectGallery">
+    <h2>My Projects</h2>
+    <div id="projectCards" class="grid"></div>
+  </section>
     </main>
 
     <footer>
@@ -98,13 +103,13 @@
     <h2>My Projects</h2>
     <p>Add, view, or delete your projects below.</p>
 
-    <form id="projectForm">
-      <input type="text" id="projectTitle" placeholder="Project Title" required>
-      <textarea id="projectDescription" placeholder="Project Description" rows="3" required></textarea>
-      <input type="file" id="projectFile" accept="image/*">
-      <input type="text" id="projectLink" placeholder="Project Link (optional)">
-      <button type="submit">Add Project</button>
-    </form>
+    <form id="projectForm" enctype="multipart/form-data">
+  <input type="text" name="project_title" id="projectTitle" placeholder="Title" required>
+  <textarea name="project_description" id="projectDescription" placeholder="Description"></textarea>
+  <input type="url" name="project_link" id="projectLink" placeholder="Project Link" required>
+  <input type="file" name="file" id="projectFile" required>
+  <button type="submit">Upload Project</button>
+</form>
 
     <div class="grid" id="projectList"></div>
   </div>
@@ -130,7 +135,7 @@
       <form id="contactForm">
         <input type="text" id="contactName" placeholder="Your Name" required>
         <input type="email" id="contactEmail" placeholder="Your Email" required>
-        <textarea id="contactMessage" placeholder="Your Message" rows="4" required></textarea>
+        <textarea id="contactMessage"name="contactMessage" placeholder="Your Message" rows="4" required></textarea>
         <button type="submit">Send Message</button>
       </form>
     </div>
@@ -145,6 +150,7 @@
     publicKey: "7-hA22t2u-HIX9jur"
   });
 </script>
+
   </body>
 </html>
 <script>
@@ -154,6 +160,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
   }
+});
 
   // Modal elements
   const loginModal = document.getElementById("loginModal");
@@ -423,114 +430,105 @@ if (getOtpBtn) {
   if (closeAbout && aboutCover) {
     closeAbout.addEventListener('click', () => {
       aboutCover.style.display = "none";
+    
     });
   }
 
-  // --- PROJECT Section ---
-  const projectCover = document.getElementById('projectCover');
-  const openProject = document.getElementById('openProject');
-  const closeProject = document.getElementById('closeProject');
-  const projectForm = document.getElementById('projectForm');
-  const projectList = document.getElementById('projectList');
+// --- PROJECT Section ---
+const projectCover = document.getElementById('projectCover');
+const openProject = document.getElementById('openProject');
+const closeProject = document.getElementById('closeProject');
+const projectForm = document.getElementById('projectForm');
+const projectList = document.getElementById('projectList');
 
-  if (openProject && projectCover) {
-    openProject.addEventListener('click', (e) => {
-      e.preventDefault();
-      projectCover.style.display = "block";
-      loadProjects();
-    });
-  }
+// Open project modal
+if (openProject && projectCover) {
+  openProject.addEventListener('click', (e) => {
+    e.preventDefault();
+    projectCover.style.display = "block";
+    loadProjectsFromDatabase();
+  });
+}
 
-  if (closeProject && projectCover) {
-    closeProject.addEventListener('click', () => {
-      projectCover.style.display = "none";
-    });
-  }
+// Close project modal
+if (closeProject && projectCover) {
+  closeProject.addEventListener('click', () => {
+    projectCover.style.display = "none";
+  });
+}
 
-  function loadProjects() {
+// Handle project upload
+if (projectForm) {
+  projectForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('project_title', document.getElementById('projectTitle').value);
+    formData.append('project_description', document.getElementById('projectDescription').value);
+    formData.append('project_link', document.getElementById('projectLink').value);
+    formData.append('file', document.getElementById('projectFile').files[0]);
+
+    try {
+      const response = await fetch('projects.php', { // match filename
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+      console.log(result);
+
+      if (result.success) {
+        alert("✅ Project uploaded successfully!");
+        projectForm.reset();
+        loadProjectsFromDatabase();
+      } else {
+        alert("❌ Upload failed: " + result.message);
+      }
+
+    } catch (error) {
+      console.error(error);
+      alert("⚠️ Error connecting to server.");
+    }
+  });
+}
+
+// Load projects from DB
+async function loadProjectsFromDatabase() {
+  try {
+    const response = await fetch('get_projects.php');
+    const data = await response.json();
+
     if (!projectList) return;
     projectList.innerHTML = '';
-    const projects = JSON.parse(localStorage.getItem('myProjects')) || [];
 
-    if (projects.length === 0) {
-      projectList.innerHTML = `<p style="text-align:center;color:#aaa;">No projects yet. Add one above!</p>`;
+    if (!data.success || data.projects.length === 0) {
+      projectList.innerHTML = `<p style="text-align:center;color:#aaa;">No projects yet.</p>`;
       return;
     }
 
-    projects.forEach((p, index) => {
+    data.projects.forEach(p => {
       const card = document.createElement('article');
       card.classList.add('card');
       card.innerHTML = `
-        <a href="${p.link || '#'}" target="_blank" rel="noopener noreferrer">
-          <img src="${p.image || 'https://via.placeholder.com/400x200?text=No+Image'}" alt="${p.title}">
+        <a href="${p.project_link || '#'}" target="_blank" rel="noopener noreferrer">
+          <img src="${p.file || 'https://via.placeholder.com/400x200?text=No+Image'}" alt="${p.project_title}">
           <div class="meta">
-            <h3>${p.title}</h3>
-            <p class="sub">${p.description || ''}</p>
+            <h3>${p.project_title}</h3>
+            <p class="sub">${p.project_description || ''}</p>
           </div>
         </a>
-        <button class="delete-btn" data-index="${index}">🗑 Delete</button>
       `;
       projectList.appendChild(card);
     });
 
-    // Attach delete button listeners
-    document.querySelectorAll('.delete-btn').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const i = e.target.dataset.index;
-        deleteProject(i);
-      });
-    });
+  } catch (error) {
+    console.error("Error loading projects:", error);
   }
+}
 
-  if (projectForm) {
-    projectForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('projectTitle').value.trim();
-      const description = document.getElementById('projectDescription').value.trim();
-      const fileInput = document.getElementById('projectFile');
-      const link = document.getElementById('projectLink').value.trim();
+// Initial load
+loadProjectsFromDatabase();
 
-      if (!title || !description) {
-        alert("⚠️ Please fill in both title and description.");
-        return;
-      }
-
-      let image = '';
-      if (fileInput && fileInput.files.length > 0) {
-        image = await toBase64(fileInput.files[0]);
-      }
-
-      const newProject = { title, description, image, link };
-      const projects = JSON.parse(localStorage.getItem('myProjects')) || [];
-      projects.push(newProject);
-      localStorage.setItem('myProjects', JSON.stringify(projects));
-
-      projectForm.reset();
-      loadProjects();
-    });
-  }
-
-  function toBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = error => reject(error);
-    });
-  }
-
-  function deleteProject(index) {
-    const projects = JSON.parse(localStorage.getItem('myProjects')) || [];
-    if (index >= 0 && index < projects.length) {
-      if (confirm(`Delete project "${projects[index].title}"?`)) {
-        projects.splice(index, 1);
-        localStorage.setItem('myProjects', JSON.stringify(projects));
-        loadProjects();
-      }
-    }
-  }
-
-  loadProjects();
 
   // --- CONTACT Section ---
   const contactCover = document.getElementById('contactCover');
@@ -568,7 +566,7 @@ if (contactForm) {
 
     });
   }
-});
+
 </script>
 <!-- <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -932,4 +930,50 @@ document.addEventListener("DOMContentLoaded", function () {
 
   });
 </script> -->
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const projectCards = document.getElementById("projectCards");
+
+  async function loadProjectsFromDatabase() {
+    try {
+      const response = await fetch("get_projects.php");
+      const data = await response.json();
+
+      if (!data.success) {
+        projectCards.innerHTML = `<p style="color:#aaa;text-align:center;">❌ Failed to load projects.</p>`;
+        return;
+      }
+
+      if (data.projects.length === 0) {
+        projectCards.innerHTML = `<p style="color:#aaa;text-align:center;">No projects uploaded yet.</p>`;
+        return;
+      }
+
+      projectCards.innerHTML = "";
+      data.projects.forEach(p => {
+        const card = document.createElement("article");
+        card.classList.add("card");
+        card.innerHTML = `
+          <a href="${p.project_link || '#'}" target="_blank" rel="noopener noreferrer">
+            <img src="${p.file || 'https://via.placeholder.com/400x200?text=No+Image'}" 
+                 alt="${p.project_title}" class="project-img">
+            <div class="meta">
+              <h3>${p.project_title}</h3>
+              <p>${p.project_description || ''}</p>
+            </div>
+          </a>
+        `;
+        projectCards.appendChild(card);
+      });
+
+    } catch (error) {
+      console.error("Error loading projects:", error);
+      projectCards.innerHTML = `<p style="color:#aaa;text-align:center;">⚠️ Server error. Check console.</p>`;
+    }
+  }
+
+  loadProjectsFromDatabase();
+});
+</script>
 

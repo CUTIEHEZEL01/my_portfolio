@@ -34,9 +34,9 @@ header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(0, 0, 0);
   backdrop-filter: blur(6px);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0);
   padding: 0.8rem 2rem;
   display: flex;
   align-items: center;
@@ -99,7 +99,7 @@ header {
   inset: 0;
   width: 100%; 
   height: 100%;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgb(0, 0, 0);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -152,7 +152,7 @@ header {
   inset: 0;
   width: 100%; 
   height: 100%;
-  background: rgba(0, 0, 0, 0.8);
+  background: rgb(19, 11, 11);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -302,7 +302,7 @@ form textarea {
   border-radius: 8px;
   border: none;
   outline: none;
-  background: rgba(255,255,255,0.1);
+  background: rgb(36, 34, 34);
   color: white;
   resize: none;
 }
@@ -323,7 +323,7 @@ form button:hover { background: var(--accent-light); }
 .about-cover {
   position: fixed;
   inset: 0;
-  background: rgba(5,10,20,.95);
+  background: rgba(10, 15, 25, 0.97);
   display: none;
   overflow-y: auto;
   z-index: 110;
@@ -433,4 +433,44 @@ footer {
   padding: 1.5rem 0; 
   color: var(--muted); 
   font-size: .9rem; 
+}
+
+#projectGallery {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+#projectGallery h2 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+#projectCards.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+#projectCards .card {
+  background: var(--card, #1a1a1a);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  transition: transform 0.2s ease;
+}
+
+#projectCards .card:hover {
+  transform: translateY(-5px);
+}
+
+#projectCards .card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+#projectCards .meta {
+  padding: 1rem;
+  color: white;
 }
